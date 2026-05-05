@@ -1,0 +1,694 @@
+<!DOCTYPE html<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Detektif Bahasa | Makna Ganda Adventure</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a3f2c 0%, #0e2a1c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Fredoka One', 'Poppins', 'Comic Neue', cursive, system-ui;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* papan utama */
+        .game-container {
+            background: #fef7e0;
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4), inset 0 1px 4px rgba(255,255,200,0.8);
+            max-width: 1100px;
+            width: 100%;
+            padding: 20px 25px 30px;
+            transition: all 0.2s;
+        }
+
+        /* header nyawa & skor */
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2d1f12;
+            padding: 10px 25px;
+            border-radius: 100px;
+            color: #ffecb3;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .lives {
+            display: flex;
+            gap: 12px;
+            font-size: 28px;
+            letter-spacing: 5px;
+        }
+
+        .score-board {
+            background: #00000066;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 26px;
+        }
+
+        /* area kalimat turun */
+        .sentence-area {
+            background: #fffff0;
+            border-radius: 70px;
+            padding: 35px 20px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: inset 0 0 0 5px #f3d382, 0 15px 20px rgba(0,0,0,0.2);
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .falling-text {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: #fffaec;
+            display: inline-block;
+            padding: 18px 28px;
+            border-radius: 60px;
+            box-shadow: 0 10px 0 #c29b3b;
+            color: #3b2a1f;
+            animation: wobblePop 0.4s ease-out;
+            transition: all 0.2s;
+            max-width: 90%;
+        }
+
+        @keyframes wobblePop {
+            0% { transform: scale(0.8) translateY(-40px); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* dua kotak jawaban */
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 25px 0 15px;
+        }
+
+        .option-btn {
+            flex: 1;
+            min-width: 240px;
+            background: #ffdd99;
+            border: 5px solid #b97f2e;
+            border-radius: 60px;
+            padding: 18px 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            font-family: inherit;
+            color: #3b2a1f;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 8px 0 #8b5a2b;
+            text-align: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #8b5a2b;
+        }
+
+        .option-btn.disabled-btn, .option-btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            cursor: not-allowed;
+            filter: grayscale(0.1);
+        }
+
+        /* timer bar */
+        .timer-bar {
+            background: #cbbf91;
+            border-radius: 40px;
+            height: 18px;
+            margin: 15px 0 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px #00000044;
+        }
+
+        .timer-fill {
+            width: 100%;
+            height: 100%;
+            background: #f5b042;
+            border-radius: 40px;
+            transition: width 0.1s linear;
+        }
+
+        .info-text {
+            text-align: center;
+            font-weight: bold;
+            color: #4a2c14;
+        }
+
+        /* tombol start & reset */
+        .start-btn {
+            background: #ffa559;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 60px;
+            color: #2b1b0e;
+            margin-top: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #aa6f2c;
+            transition: 0.07s linear;
+            font-family: inherit;
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #aa6f2c;
+        }
+
+        /* popup penjelasan awal */
+        .modal-rules {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: #000000cc;
+            backdrop-filter: blur(6px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: inherit;
+        }
+
+        .rules-card {
+            background: #fff6e5;
+            max-width: 500px;
+            width: 85%;
+            border-radius: 60px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 0 20px 30px black;
+            border: 5px solid gold;
+        }
+
+        .rules-card h2 {
+            color: #c46d1a;
+        }
+
+        .close-rules {
+            background: #4caf50;
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            padding: 12px 24px;
+            border-radius: 40px;
+            margin-top: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* efek ledakan lucu (partikel) */
+        .explosion {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+            font-size: 2rem;
+            animation: kaboom 0.5s forwards;
+        }
+
+        @keyframes kaboom {
+            0% { transform: scale(0.3) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1.8) rotate(20deg); opacity: 0; }
+        }
+
+        /* pesan akhir */
+        .game-end-panel {
+            text-align: center;
+            background: #ead7b5;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 50px;
+        }
+        .restart-small {
+            background: #d98e2b;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+
+        footer {
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #614a2c;
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+    <div class="stats">
+        <div class="lives" id="livesDisplay">❤️❤️❤️</div>
+        <div class="score-board">🔍 SKOR: <span id="scoreValue">0</span></div>
+    </div>
+    <div class="sentence-area" id="sentenceArea">
+        <div class="falling-text" id="currentSentence">✨ Siap Detektif? ✨</div>
+    </div>
+    <div class="options">
+        <button class="option-btn" id="optionA">Makna A</button>
+        <button class="option-btn" id="optionB">Makna B</button>
+    </div>
+    <div class="timer-bar">
+        <div class="timer-fill" id="timerFill"></div>
+    </div>
+    <div class="info-text" id="timerInfo">⏳ Kalimat baru tiap 15 detik</div>
+    <div style="display: flex; justify-content: center;">
+        <button class="start-btn" id="startGameBtn">🔎 MULAI PENYELIDIKAN 🔍</button>
+    </div>
+    <footer>⚠️ Pilih makna yang paling GANDA / ambigu! kalau salah nyawa berkurang.</footer>
+</div>
+
+<script>
+    // ---------- KUMPULAN SOAL MAKNA GANDA (10 kalimat unik) ----------
+    const questions = [
+        { text: "Saya melihat orang dengan teropong.", 
+          meaningA: "Saya memakai teropong untuk melihat orang",
+          meaningB: "Orang itu membawa teropong",
+          correct: "A" },
+        { text: "Dia memukul pria dengan payung.",
+          meaningA: "Pria itu sedang memegang payung",
+          meaningB: "Dia menggunakan payung untuk memukul pria",
+          correct: "B" },
+        { text: "Kucing makan tikus di atas meja.",
+          meaningA: "Tikus berada di atas meja",
+          meaningB: "Kucing berada di atas meja (memakan tikus)",
+          correct: "A" },   // ambigu: siapa diatas meja? tikus atau kucing? yg umum dianggap tikus di meja
+        { text: "Mereka menyukai lebih dari kamu.",
+          meaningA: "Mereka menyukai hal yang lebih (dibanding kamu)",
+          meaningB: "Mereka lebih menyukai kamu daripada yang lain",
+          correct: "A" },  // susunan ambigu
+        { text: "Laki-laki itu membantu adiknya dengan mobil.",
+          meaningA: "Adiknya sedang membawa mobil",
+          meaningB: "Menggunakan mobil untuk membantu adik",
+          correct: "B" },
+        { text: "Polisi menangkap pencuri dengan pistol.",
+          meaningA: "Pencuri membawa pistol",
+          meaningB: "Polisi memakai pistol saat menangkap",
+          correct: "B" },
+        { text: "Ibu memasak ayam untuk anak perempuan.",
+          meaningA: "Ayam dimasak untuk anak perempuan",
+          meaningB: "Anak perempuan yang dimasak (??? absurd) tapi bisa ambigu",
+          correct: "A" },
+        { text: "Saya membaca buku sejarah yang menarik.",
+          meaningA: "Buku sejarah itu menarik",
+          meaningB: "Saya menarik buku sejarah",
+          correct: "A" },
+        { text: "Dia melihat wanita dengan kaca mata hitam.",
+          meaningA: "Wanita itu memakai kacamata hitam",
+          meaningB: "Dia memakai kacamata hitam saat melihat wanita",
+          correct: "B" },  // sudut pandang
+        { text: "Anjing menggigit balita dengan gigi tajam.",
+          meaningA: "Balita yang memiliki gigi tajam",
+          meaningB: "Anjing memiliki gigi tajam dan menggigit",
+          correct: "B" }
+    ];
+
+    // ---------- VARIABEL GAME ----------
+    let currentIndex = 0;            // soal ke berapa (0-9)
+    let score = 0;
+    let lives = 3;
+    let gameActive = false;           // game berjalan?
+    let waitingForAnswer = true;      // apakah sedang menunggu jawaban untuk soal aktif
+    let timerInterval = null;
+    let timeLeft = 15;                // per kalimat (15 detik)
+    let currentQuestionObj = null;
+    let canChoose = false;            // apakah tombol bisa diklik (baru setelah kalimat muncul)
+    let gameFinished = false;          // game selesai (nyawa 0 atau soal habis)
+    
+    // elemen DOM
+    const sentenceEl = document.getElementById("currentSentence");
+    const optionABtn = document.getElementById("optionA");
+    const optionBBtn = document.getElementById("optionB");
+    const startBtn = document.getElementById("startGameBtn");
+    const livesSpan = document.getElementById("livesDisplay");
+    const scoreSpan = document.getElementById("scoreValue");
+    const timerFill = document.getElementById("timerFill");
+    const timerInfo = document.getElementById("timerInfo");
+    
+    // Audio sederhana (Web Audio API untuk bunyi klik & ledakan lucu)
+    function playBeep(type) {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = "sine";
+            let frequency = type === "correct" ? 880 : 440;
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.2;
+            oscillator.start();
+            if (type === "correct") {
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+                oscillator.stop(audioCtx.currentTime + 0.3);
+            } else {
+                gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.5);
+                oscillator.stop(audioCtx.currentTime + 0.5);
+            }
+        } catch(e) { console.log("audio error", e); }
+    }
+    
+    function playExplosionSound() {
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = "sawtooth";
+            osc.frequency.value = 200;
+            gain.gain.value = 0.15;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.4);
+            osc.stop(audioCtx.currentTime + 0.4);
+        } catch(e) {}
+    }
+
+    // Efek ledakan lucu (partikel emoji)
+    function createFunnyExplosion(x, y) {
+        for(let i=0; i<10; i++) {
+            const emojis = ["💥", "✨", "🎉", "🤯", "💢", "⚡", "🔥", "🧨"];
+            const randEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            const explosionDiv = document.createElement("div");
+            explosionDiv.className = "explosion";
+            explosionDiv.innerText = randEmoji;
+            explosionDiv.style.left = (x + (Math.random() * 80 - 40)) + "px";
+            explosionDiv.style.top = (y + (Math.random() * 60 - 30)) + "px";
+            explosionDiv.style.position = "fixed";
+            document.body.appendChild(explosionDiv);
+            setTimeout(() => explosionDiv.remove(), 500);
+        }
+        playExplosionSound();
+    }
+    
+    // update tampilan nyawa (❤️)
+    function updateLivesUI() {
+        let hearts = "";
+        for(let i=0; i<lives; i++) hearts += "❤️ ";
+        for(let i=lives; i<3; i++) hearts += "🖤 ";
+        livesSpan.innerText = hearts.trim();
+    }
+    
+    // update skor UI
+    function updateScoreUI() {
+        scoreSpan.innerText = score;
+    }
+    
+    // menghentikan timer yang berjalan
+    function stopTimer() {
+        if(timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+    
+    // memulai timer untuk kalimat saat ini
+    function startTimerForCurrent() {
+        if(timerInterval) stopTimer();
+        if(!gameActive) return;
+        timeLeft = 15;
+        timerFill.style.width = "100%";
+        timerInterval = setInterval(() => {
+            if(!gameActive || !waitingForAnswer) {
+                // jika sudah dijawab, jangan kurangi timer
+                return;
+            }
+            if(timeLeft <= 0) {
+                // waktu habis tanpa jawaban => dianggap salah, kurangi nyawa
+                if(gameActive && waitingForAnswer && !gameFinished) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    handleTimeout();
+                }
+            } else {
+                timeLeft--;
+                let percent = (timeLeft / 15) * 100;
+                timerFill.style.width = Math.max(0, percent) + "%";
+                if(timeLeft <= 3) timerFill.style.background = "#e6492d";
+                else timerFill.style.background = "#f5b042";
+            }
+        }, 1000);
+    }
+    
+    // ketika timeout (tidak menjawab dalam 15 detik)
+    function handleTimeout() {
+        if(!gameActive || !waitingForAnswer || gameFinished) return;
+        // dianggap jawaban salah
+        playBeep("wrong");
+        // efek ledakan kecil di area kalimat
+        const rect = sentenceArea.getBoundingClientRect();
+        createFunnyExplosion(rect.left + rect.width/2, rect.top + rect.height/2);
+        lives--;
+        updateLivesUI();
+        // animasi pemberitahuan
+        timerInfo.innerText = "⏰ WAKTU HABIS! Nyawa berkurang!";
+        setTimeout(() => { if(gameActive && !gameFinished) timerInfo.innerText = "⚡ Kilat! tebak makna ganda!"; }, 1200);
+        if(lives <= 0) {
+            endGame("Kehabisan nyawa! Game Over.");
+            return;
+        }
+        // lanjut ke soal berikutnya
+        proceedToNextQuestion();
+    }
+    
+    // menjawab pilihan user
+    function answerHandler(selected) {
+        if(!gameActive || !waitingForAnswer || gameFinished) return;
+        if(!canChoose) return;
+        const isCorrect = (selected === currentQuestionObj.correct);
+        if(isCorrect) {
+            // benar +10 poin
+            score += 10;
+            updateScoreUI();
+            playBeep("correct");
+            // efek ledakan lucu tapi positif
+            const rect = sentenceArea.getBoundingClientRect();
+            createFunnyExplosion(rect.left + rect.width/2, rect.top + rect.height/2);
+            timerInfo.innerText = "✅ BENAR! +10 poin, Hebat!";
+            setTimeout(() => { if(gameActive && !gameFinished) timerInfo.innerText = "🔍 Selanjutnya dalam 1 detik..."; }, 800);
+        } else {
+            // salah -1 nyawa
+            playBeep("wrong");
+            const rect = sentenceArea.getBoundingClientRect();
+            createFunnyExplosion(rect.left + rect.width/2, rect.top + rect.height/2);
+            lives--;
+            updateLivesUI();
+            timerInfo.innerText = "❌ SALAH! Nyawa tersisa " + lives;
+            setTimeout(() => { if(gameActive && !gameFinished) timerInfo.innerText = "🚨 Hati-hati makna ganda!"; }, 1000);
+            if(lives <= 0) {
+                endGame("💀 Nyawa habis... Game Over! 💀");
+                return;
+            }
+        }
+        // setelah jawaban, matikan tombol sementara, lanjut soal berikutnya
+        waitingForAnswer = false;
+        canChoose = false;
+        stopTimer();
+        // setelah jeda 1 detik panggil next
+        setTimeout(() => {
+            if(gameActive && !gameFinished) {
+                proceedToNextQuestion();
+            }
+        }, 1000);
+    }
+    
+    // proceed ke soal berikutnya atau selesai
+    function proceedToNextQuestion() {
+        if(!gameActive) return;
+        currentIndex++;
+        if(currentIndex >= questions.length) {
+            // semua soal selesai
+            endGame("Selesai! Semua kalimat terungkap!");
+            return;
+        }
+        // muat soal baru
+        loadQuestion(currentIndex);
+    }
+    
+    // memuat soal berdasarkan index
+    function loadQuestion(index) {
+        if(!gameActive) return;
+        currentQuestionObj = questions[index];
+        sentenceEl.innerText = currentQuestionObj.text;
+        optionABtn.innerText = "🔹 " + currentQuestionObj.meaningA;
+        optionBBtn.innerText = "🔸 " + currentQuestionObj.meaningB;
+        // aktifkan tombol jawaban
+        waitingForAnswer = true;
+        canChoose = true;
+        // mulai timer baru
+        startTimerForCurrent();
+        timerInfo.innerText = `📜 Kalimat ${index+1}/${questions.length}: 15 detik tersisa`;
+        // enable tombol style
+        optionABtn.disabled = false;
+        optionBBtn.disabled = false;
+        optionABtn.classList.remove("disabled-btn");
+        optionBBtn.classList.remove("disabled-btn");
+    }
+    
+    // AKHIR GAME
+    function endGame(reasonMsg) {
+        if(gameFinished) return;
+        gameActive = false;
+        gameFinished = true;
+        waitingForAnswer = false;
+        canChoose = false;
+        stopTimer();
+        optionABtn.disabled = true;
+        optionBBtn.disabled = true;
+        optionABtn.classList.add("disabled-btn");
+        optionBBtn.classList.add("disabled-btn");
+        
+        let appreciation = "";
+        if(score >= 80) appreciation = "🏆 Hebat, Detektif Cilik! 🔍🏆";
+        else if(score >= 50) appreciation = "📖 Kerja bagus! Makin jago makna ganda! ✨";
+        else appreciation = "🔎 Terus belajar, lain kali lebih teliti! Semangat! 💪";
+        
+        const finalMsg = `${reasonMsg}<br>🎯 SKOR AKHIR: ${score} poin 🎯<br>${appreciation}`;
+        sentenceEl.innerHTML = `<div style="font-size:1.5rem;">${finalMsg}</div>`;
+        timerInfo.innerText = "✨ Game selesai ✨ Tekan MULAI untuk bermain lagi!";
+        // tampilkan tombol restart manual? startBtn inner jadi MAIN LAGI
+        startBtn.innerText = "🔄 MAIN LAGI & PENJELASAN 🔄";
+        startBtn.style.background = "#f0a34b";
+    }
+    
+    // RESET FULL GAME
+    function resetAndStart() {
+        // reset state
+        if(timerInterval) clearInterval(timerInterval);
+        gameActive = true;
+        gameFinished = false;
+        currentIndex = 0;
+        score = 0;
+        lives = 3;
+        waitingForAnswer = true;
+        canChoose = false;
+        updateScoreUI();
+        updateLivesUI();
+        
+        // active timer dan load soal pertama
+        currentQuestionObj = questions[0];
+        sentenceEl.innerText = questions[0].text;
+        optionABtn.innerText = "🔹 " + questions[0].meaningA;
+        optionBBtn.innerText = "🔸 " + questions[0].meaningB;
+        optionABtn.disabled = false;
+        optionBBtn.disabled = false;
+        optionABtn.classList.remove("disabled-btn");
+        optionBBtn.classList.remove("disabled-btn");
+        waitingForAnswer = true;
+        canChoose = true;
+        startTimerForCurrent();
+        timerInfo.innerText = `📜 Kalimat 1/${questions.length}: 15 detik tersisa`;
+        startBtn.innerText = "🔍 GAME BERJALAN... 🔍";
+        startBtn.disabled = true;
+        startBtn.style.opacity = "0.7";
+        // setelah game over / selesai, enable lagi start; tapi saat game aktif disable start, biar gak kacau
+        // Setelah endgame, enable start lagi via endGame. Tapi skrg kita set agar nanti endGame memungkinkan start lagi.
+    }
+    
+    // menampilkan popup aturan sebelum game dimulai (hanya sekali per session)
+    function showRulesThenStart() {
+        // cek jika sudah ada modal, hapus
+        const existingModal = document.querySelector('.modal-rules');
+        if(existingModal) existingModal.remove();
+        const modal = document.createElement('div');
+        modal.className = 'modal-rules';
+        modal.innerHTML = `
+            <div class="rules-card">
+                <h2>📖 Makna Ganda (Ambigu)</h2>
+                <p style="font-size:1rem; line-height:1.4;">Makna ganda adalah keadaan ketika satu kalimat atau kata memiliki lebih dari satu arti sehingga bisa menimbulkan kebingungan.<br><br>
+                Contoh:<br>
+                <strong>“Saya melihat orang dengan teropong.”</strong><br>
+                → Bisa berarti saya yang memakai teropong, atau orang itu yang membawa teropong.<br><br>
+                🕵️‍♂️ Dalam game ini, 10 kalimat ambigu akan turun. Kamu punya 15 detik per kalimat. Pilih makna yang paling sesuai!<br>
+                ⚡ Jawaban benar: +10 poin | Salah: -1 nyawa (3 nyawa total).<br>
+                💥 Awas ledakan lucu kalau salah! Selamat menyelidiki!</p>
+                <button class="close-rules" id="closeRulesBtn">🔍 MULAI DETEKTIF! 🔍</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const closeBtn = document.getElementById('closeRulesBtn');
+        closeBtn.addEventListener('click', () => {
+            modal.remove();
+            // mulai game sesungguhnya
+            if(timerInterval) clearInterval(timerInterval);
+            resetAndStart();
+        });
+    }
+    
+    // event listener tombol start => tampilkan rules dulu jika game belum mulai / setelah game selesai.
+    startBtn.addEventListener('click', () => {
+        if(gameActive && !gameFinished) {
+            // jika game sedang berjalan, tidak bisa klik start lagi (disabled tapi amankan)
+            return;
+        }
+        // matikan state game yg mungkin masih nyala
+        if(timerInterval) clearInterval(timerInterval);
+        gameActive = false;
+        gameFinished = false;
+        // tampilkan rules & mulai
+        showRulesThenStart();
+    });
+    
+    // pasang listener jawaban
+    optionABtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(!gameActive || !waitingForAnswer || !canChoose || gameFinished) return;
+        answerHandler("A");
+    });
+    optionBBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if(!gameActive || !waitingForAnswer || !canChoose || gameFinished) return;
+        answerHandler("B");
+    });
+    
+    // inisialisasi awal: disable tombol pilihan, tampilkan placeholder
+    optionABtn.disabled = true;
+    optionBBtn.disabled = true;
+    optionABtn.classList.add("disabled-btn");
+    optionBBtn.classList.add("disabled-btn");
+    sentenceEl.innerText = "🔍 Tekan MULAI & pelajari makna ganda! 🔍";
+    updateLivesUI();
+    updateScoreUI();
+</script>
+</body>
+</html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/index.js"></script>
+  <title>Gameedukasii.html</title>
+</head>
+<body>
+	<h1>Gameedukasii.html</h1>
+</body>
+</html>
